@@ -106,6 +106,13 @@ function normalizeZQSymbol(raw, meetingDateISO, todayISO) {
  * ^TNX is quoted at 10x the yield on some Yahoo feeds (49.49 means 4.949%).
  * Normalise any implausibly large yield quote back to percent.
  */
+/** Parse a numeric input: empty/blank/non-numeric is NaN (a validation error), never 0. */
+function parseNumberInput(value) {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string" || value.trim() === "") return NaN;
+  return Number(value);
+}
+
 function normalizeYieldQuote(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return value;
   let v = value;
@@ -122,7 +129,7 @@ function computeProbabilities(effr, zqPrice, meetingDateISO) {
   const dateParts = parseISODateUTC(meetingDateISO || "");
   if (!dateParts) return { error: "Meeting date is missing or not a real calendar date." };
   if (!Number.isFinite(effr)) return { error: "EFFR Now must be a number, e.g. 4.33." };
-  if (effr < 0 || effr > 20) return { error: "EFFR Now looks wrong: enter a percent between 0 and 20." };
+  if (effr <= 0 || effr > 20) return { error: "EFFR Now looks wrong: expected a NY Fed percent above 0 and at most 20." };
   if (!Number.isFinite(zqPrice)) return { error: "ZQ Price must be a number, e.g. 95.955." };
   if (zqPrice < 80 || zqPrice > 101) {
     return { error: "ZQ Price looks wrong: Fed funds futures trade near 100 minus the rate, roughly 90-100." };
@@ -207,7 +214,8 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeZQSymbol,
     normalizeYieldQuote,
     computeProbabilities,
-    computeUS10Y
+    computeUS10Y,
+    parseNumberInput
   };
 }
 
@@ -276,7 +284,13 @@ if (typeof document !== "undefined") {
     }
     if (data && typeof data === "object") {
       for (const el of allInputs) {
-        if (typeof data[el.id] === "string" && data[el.id] !== "") el.value = data[el.id];
+        if (typeof data[el.id] !== "string" || data[el.id].trim() === "") continue;
+        // EFFR is read-only/NY Fed: never restore a bogus empty/0 value.
+        if (el === effrNowInput) {
+          const v = parseNumberInput(data[el.id]);
+          if (!Number.isFinite(v) || v <= 0 || v > 20) continue;
+        }
+        el.value = data[el.id];
       }
     }
     // Never let a stale saved (or default) past meeting override auto-selection.
@@ -299,8 +313,8 @@ if (typeof document !== "undefined") {
 
   function calculateFedWatch() {
     const result = computeProbabilities(
-      Number(effrNowInput.value),
-      Number(zqPriceInput.value),
+      parseNumberInput(effrNowInput.value),
+      parseNumberInput(zqPriceInput.value),
       meetingDateInput.value
     );
     if (result.error) {
@@ -335,9 +349,9 @@ if (typeof document !== "undefined") {
 
   function calculateUS10Y() {
     const result = computeUS10Y(
-      Number(us10ySpotInput.value),
-      Number(us10yFuturesInput.value),
-      Number(holdThresholdInput.value)
+      parseNumberInput(us10ySpotInput.value),
+      parseNumberInput(us10yFuturesInput.value),
+      parseNumberInput(holdThresholdInput.value)
     );
     if (result.error) {
       us10yErrorEl.textContent = result.error;
@@ -346,8 +360,8 @@ if (typeof document !== "undefined") {
     }
     us10yErrorEl.hidden = true;
     // Reflect any 10x-quote correction back into the inputs.
-    if (Number(us10ySpotInput.value) !== result.spot) us10ySpotInput.value = result.spot.toFixed(3);
-    if (Number(us10yFuturesInput.value) !== result.futures) {
+    if (parseNumberInput(us10ySpotInput.value) !== result.spot) us10ySpotInput.value = result.spot.toFixed(3);
+    if (parseNumberInput(us10yFuturesInput.value) !== result.futures) {
       us10yFuturesInput.value = result.futures.toFixed(3);
     }
 
@@ -452,7 +466,7 @@ if (typeof document !== "undefined") {
       effrDateEl.textContent = `EFFR date: ${effrRes.value.date}`;
       notes.push("EFFR ok");
     } else {
-      notes.push("EFFR manual");
+      notes.push("EFFR feed failed, keeping last value");
     }
     if (zqRes.status === "fulfilled") {
       zqPriceInput.value = zqRes.value.toFixed(3);
@@ -482,7 +496,8 @@ if (typeof document !== "undefined") {
     syncZQSymbolFromMeetingDate();
     recalculateAndSave();
   });
-  [zqSymbolInput, effrNowInput, zqPriceInput].forEach((el) =>
+  // EFFR is read-only, so it gets no input listener.
+  [zqSymbolInput, zqPriceInput].forEach((el) =>
     el.addEventListener("input", recalculateAndSave)
   );
   [us10ySpotInput, us10yFuturesInput, holdThresholdInput].forEach((el) =>

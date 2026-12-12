@@ -26,14 +26,14 @@
       </div>
 
       <div class="table-wrap">
-        <table>
+        <table class="inputs-table">
           <thead>
             <tr>
               <th>FedWatch</th>
-              <th>EFFR Now (%)</th>
+              <th>EFFR Now (%)<br><span class="th-note">NY Fed · read-only</span></th>
               <th>ZQ Price</th>
               <th>Meeting Date</th>
-              <th>Meeting Day (Day Of Month)</th>
+              <th>Meeting Day</th>
             </tr>
           </thead>
           <tbody>
@@ -42,7 +42,7 @@
                 <input id="zq-symbol" type="text" value="ZQF7" aria-label="Fed Funds Futures Contract" />
               </td>
               <td>
-                <input id="effr-now" type="number" step="0.001" value="3.88" aria-label="EFFR Now" />
+                <input id="effr-now" class="readonly-input" type="number" step="0.001" value="4.14" readonly aria-readonly="true" title="EFFR is fetched from the NY Fed and cannot be edited" aria-label="EFFR Now, read-only, from NY Fed" />
               </td>
               <td>
                 <input id="zq-price" type="number" step="0.001" value="95.955" aria-label="ZQ Price" />
@@ -55,12 +55,12 @@
           </tbody>
         </table>
       </div>
-      <p class="meta">Next FOMC decision is auto-selected from the built-in schedule; edit the date to model another meeting. The ZQ contract code follows the meeting date.</p>
+      <p class="meta">EFFR is read-only and fetched from the NY Fed. Next FOMC decision is auto-selected from the built-in schedule; edit the date to model another meeting. The ZQ contract code follows the meeting date.</p>
       <p id="fedwatch-error" class="error" role="alert" hidden></p>
 
       <h3 class="subhead">PROBABILITIES</h3>
       <div class="table-wrap">
-        <table>
+        <table class="prob-table">
           <thead>
             <tr>
               <th id="contract-label">JAN/2027</th>
@@ -99,14 +99,14 @@
       </div>
 
       <div class="table-wrap">
-        <table>
+        <table class="us10y-table">
           <thead>
             <tr>
               <th>US10Y BOND</th>
               <th>US10Y SPOT (%)</th>
               <th>US10Y FUTURES (%)</th>
               <th>Hold threshold (%)</th>
-              <th>Implied Yield Change (% points)</th>
+              <th>Implied change (% pts)</th>
             </tr>
           </thead>
           <tbody>

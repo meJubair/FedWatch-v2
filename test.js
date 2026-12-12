@@ -7,7 +7,8 @@ const {
   normalizeZQSymbol,
   normalizeYieldQuote,
   computeProbabilities,
-  computeUS10Y
+  computeUS10Y,
+  parseNumberInput
 } = require("./app.js");
 
 const approx = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
@@ -77,5 +78,15 @@ assert.strictEqual(u.direction, "HOLD");
 u = computeUS10Y(4.92, 4.85, 0.02);
 assert.strictEqual(u.direction, "DOWN");
 assert.ok(computeUS10Y(NaN, 4.9, 0.02).error);
+
+// Empty input is a validation error, never silently 0.
+assert.ok(Number.isNaN(parseNumberInput("")));
+assert.ok(Number.isNaN(parseNumberInput("   ")));
+assert.ok(Number.isNaN(parseNumberInput("abc")));
+assert.strictEqual(parseNumberInput("4.14"), 4.14);
+assert.ok(computeProbabilities(parseNumberInput(""), 95.9, "2027-01-27").error);
+assert.ok(computeProbabilities(0, 95.9, "2027-01-27").error);
+assert.ok(computeUS10Y(parseNumberInput(""), 4.9, 0.02).error);
+assert.ok(computeUS10Y(4.92, 4.949, parseNumberInput("")).error);
 
 console.log("All FedWatch v2 sanity tests passed.");

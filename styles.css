@@ -248,3 +248,48 @@ footer.meta {
   input { min-width: 78px; font-size: 0.9rem; }
   .signal-value { font-size: 1rem; }
 }
+
+/* Read-only EFFR (NY Fed) */
+.readonly-input {
+  background: rgba(148, 163, 184, 0.14);
+  border-style: dashed;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.th-note { font-size: 0.68rem; font-weight: 400; }
+
+/* Phone layout: fit all columns, no horizontal clipping */
+@media (max-width: 640px) {
+  .container { padding: 0.5rem; }
+  .card { padding: 0.6rem; }
+  .table-wrap { overflow-x: visible; }
+  table { table-layout: fixed; width: 100%; }
+  th, td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0.4rem 0.2rem;
+    font-size: 0.72rem;
+  }
+  th { font-size: 0.68rem; line-height: 1.25; }
+  .computed, .num { font-size: 0.82rem; }
+  input {
+    min-width: 0;
+    width: 100%;
+    padding: 0.32rem 0.1rem;
+    font-size: 0.8rem;
+  }
+  input[type="date"] { font-size: 0.68rem; padding: 0.32rem 0; }
+  .bar { min-width: 0; }
+  .signal-grid { grid-template-columns: 1fr; }
+  .topbar { gap: 0.5rem; }
+  button { padding: 0.55rem 0.8rem; }
+}
+@media (max-width: 380px) {
+  th, td { padding: 0.35rem 0.12rem; font-size: 0.68rem; }
+  th { font-size: 0.62rem; }
+  input { font-size: 0.74rem; }
+  input[type="date"] { font-size: 0.6rem; }
+  .computed, .num { font-size: 0.76rem; }
+  h1 { font-size: 1rem; }
+  h2 { font-size: 0.98rem; }
+}
