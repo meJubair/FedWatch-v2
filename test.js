@@ -97,7 +97,7 @@ let b = computeCryptoBias(
   computeUS10Y(4.883, 4.876, 0.02)
 );
 assert.strictEqual(b.verdict, "HAWKISH");
-assert.strictEqual(b.headline, "🔴 Bad for crypto right now");
+assert.strictEqual(b.headline, "🔴 Bad for crypto right now — money is moving to the US dollar and safe bonds, away from crypto");
 assert.ok(b.explanation.includes("hawkish"));
 assert.ok(approx(b.expectedMoveBps, 12.4, 1e-9));
 assert.ok(approx(b.fedScore, 29.76, 1e-9));
@@ -111,7 +111,7 @@ b = computeCryptoBias(
   computeUS10Y(4.6, 4.6, 0.02)
 );
 assert.strictEqual(b.verdict, "NEUTRAL");
-assert.strictEqual(b.headline, "🟡 Mixed for crypto right now");
+assert.strictEqual(b.headline, "🟡 Mixed for crypto right now — no clear money move either way");
 assert.ok(approx(b.score, 0, 1e-9));
 
 // Dovish: cut priced, low yields, futures below spot.
@@ -120,7 +120,7 @@ b = computeCryptoBias(
   computeUS10Y(4.1, 4.03, 0.02)
 );
 assert.strictEqual(b.verdict, "DOVISH");
-assert.strictEqual(b.headline, "🟢 Good for crypto right now");
+assert.strictEqual(b.headline, "🟢 Good for crypto right now — money is moving from the US dollar and safe bonds into crypto");
 assert.ok(b.explanation.includes("dovish"));
 assert.ok(b.score <= -60, `score=${b.score}`);
 

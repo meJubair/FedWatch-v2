@@ -250,16 +250,16 @@ function computeCryptoBias(probabilities, us10y) {
   const strength = Math.abs(score) >= 60 ? "strong" : Math.abs(score) >= 30 ? "mild" : "no clear";
   const headline =
     verdict === "HAWKISH"
-      ? "🔴 Bad for crypto right now"
+      ? "🔴 Bad for crypto right now — money is moving to the US dollar and safe bonds, away from crypto"
       : verdict === "DOVISH"
-        ? "🟢 Good for crypto right now"
-        : "🟡 Mixed for crypto right now";
+        ? "🟢 Good for crypto right now — money is moving from the US dollar and safe bonds into crypto"
+        : "🟡 Mixed for crypto right now — no clear money move either way";
   const explanation =
     verdict === "HAWKISH"
-      ? "The Fed may raise rates and borrowing money is expensive, so investors prefer safe bonds over risky crypto like BCH/BTC. Traders call this “hawkish” — a headwind, like cycling into the wind."
+      ? "The Fed may raise rates, so money is moving to the US dollar and safe bonds, away from crypto like BCH/BTC. Traders call this “hawkish” — a headwind, like cycling into the wind."
       : verdict === "DOVISH"
-        ? "The Fed may cut rates and borrowing money gets cheaper, so investors are more willing to buy risky crypto like BCH/BTC. Traders call this “dovish” — a tailwind, like wind pushing you forward."
-        : "No clear push either way. The Fed outlook and bond yields are not strongly helping or hurting BCH/BTC right now.";
+        ? "The Fed may cut rates, so money is moving from the US dollar and safe bonds into crypto like BCH/BTC. Traders call this “dovish” — a tailwind, like wind pushing you forward."
+        : "No clear money move either way. The Fed outlook and bond yields are not strongly pulling money into or out of BCH/BTC right now.";
   return {
     verdict, strength, headline, explanation, score,
     fedScore, yieldLevelScore, spreadScore,

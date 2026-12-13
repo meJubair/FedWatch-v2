@@ -23,7 +23,7 @@ kept as a separate repository so the original stays untouched.
 - **Inputs persist in `localStorage`** and are restored on load; a saved
   meeting date in the past is replaced by the next scheduled decision.
 - **BCH/BTC plain-English card** at the top, below the header:
-  "Bad / Mixed / Good for crypto right now", with a one-sentence reason
+  "Bad / Mixed / Good for crypto right now — money is moving to/from the US dollar and safe bonds", with a one-sentence reason
   (hawkish/dovish kept as the secondary trader term), from the FedWatch
   probabilities plus US10Y level and futures-spot spread (score and
   thresholds below), updating live with feeds and manual inputs.
@@ -63,8 +63,11 @@ Transparent score from **-100 (dovish)** to **+100 (hawkish)**:
   otherwise scaled to **+/-20** at +/-5 bps.
 
 Verdict shown in plain English: **score >= +30 "Bad for crypto right
-now"** (hawkish, a headwind), **score <= -30 "Good for crypto right
-now"** (dovish, a tailwind), otherwise **"Mixed for crypto right now"**.
+now — money is moving to the US dollar and safe bonds, away from
+crypto"** (hawkish, a headwind), **score <= -30 "Good for crypto right
+now — money is moving from the US dollar and safe bonds into crypto"**
+(dovish, a tailwind), otherwise **"Mixed for crypto right now — no
+clear money move either way"**.
 Example: hike 49.6% / hold 50.4% (expected +12.4 bps = +29.8 points)
 with US10Y at 4.883% (+10) and a -0.7 bps spread (0) scores about
 **+40, a little bad**. This is macro context only, not a trading signal;
