@@ -205,6 +205,63 @@ function computeUS10Y(spotRaw, futuresRaw, thresholdRaw) {
   return { spot, futures, threshold, yieldChange, bps: yieldChange * 100, direction };
 }
 
+/**
+ * BCH/BTC macro bias from FedWatch probabilities + US10Y.
+ * Transparent score, -100 (dovish) to +100 (hawkish):
+ *  - FedWatch expected move (cut -25, hike25 +25, hike50 +50 bps),
+ *    scaled so a fully priced 25 bps move contributes +/-60.
+ *  - US10Y level bands contribute -20..+20 (see README/card rules).
+ *  - US10Y futures-spot spread contributes -20..+20, 0 inside the
+ *    hold threshold and saturating at +/-5 bps.
+ * Verdict: score >= +30 Hawkish, <= -30 Dovish, otherwise Neutral.
+ * Probabilities are fractions (0-1); yields are percents.
+ */
+function computeCryptoBias(probabilities, us10y) {
+  if (!probabilities || probabilities.error) {
+    return { error: "FedWatch probabilities are unavailable." };
+  }
+  if (!us10y || us10y.error) {
+    return { error: "US10Y inputs are unavailable." };
+  }
+  const { cut, hold, hike25, hike50 } = probabilities;
+  const parts = [cut, hold, hike25, hike50];
+  if (parts.some((v) => !Number.isFinite(v) || v < 0 || v > 1)) {
+    return { error: "FedWatch probabilities must be fractions between 0 and 1." };
+  }
+  const sum = cut + hold + hike25 + hike50;
+  if (Math.abs(sum - 1) > 0.02) {
+    return { error: "FedWatch probabilities do not add to 100%." };
+  }
+  const { spot, futures, bps, threshold } = us10y;
+  if (![spot, futures, bps, threshold].every(Number.isFinite)) {
+    return { error: "US10Y spot, futures, spread and threshold must be numbers." };
+  }
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const expectedMoveBps = cut * -25 + hike25 * 25 + hike50 * 50;
+  const fedScore = clamp(expectedMoveBps / 25, -1, 1) * 60;
+  const yieldLevelScore =
+    spot >= 5 ? 20 : spot >= 4.75 ? 10 : spot >= 4.5 ? 0 : spot >= 4.25 ? -10 : -20;
+  const thresholdBps = Math.abs(threshold) * 100;
+  const spreadScore =
+    Math.abs(bps) <= thresholdBps ? 0 : clamp(bps / 5, -1, 1) * 20;
+  const score = clamp(fedScore + yieldLevelScore + spreadScore, -100, 100);
+  const verdict = score >= 30 ? "HAWKISH" : score <= -30 ? "DOVISH" : "NEUTRAL";
+  const strength = Math.abs(score) >= 60 ? "strong" : Math.abs(score) >= 30 ? "mild" : "no clear";
+  const headline =
+    verdict === "HAWKISH"
+      ? `${verdict} for crypto — macro headwind for BCH/BTC`
+      : verdict === "DOVISH"
+        ? `${verdict} for crypto — macro tailwind for BCH/BTC`
+        : `${verdict} for crypto — no clear macro edge for BCH/BTC`;
+  return {
+    verdict, strength, headline, score,
+    fedScore, yieldLevelScore, spreadScore,
+    expectedMoveBps, cut, hold, totalHike: hike25 + hike50,
+    spot, futures, spreadBps: bps
+  };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     FOMC_DECISION_DATES,
@@ -215,6 +272,7 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeYieldQuote,
     computeProbabilities,
     computeUS10Y,
+    computeCryptoBias,
     parseNumberInput
   };
 }
@@ -259,6 +317,10 @@ if (typeof document !== "undefined") {
   const directionOutputEl = $("direction-output");
   const bpsOutputEl = $("bps-output");
   const biasOutputEl = $("bias-output");
+  const cryptoBiasCardEl = $("crypto-bias-card");
+  const cryptoBiasVerdictEl = $("crypto-bias-verdict");
+  const cryptoBiasScoreEl = $("crypto-bias-score");
+  const cryptoBiasInputsEl = $("crypto-bias-inputs");
 
   const allInputs = [
     zqSymbolInput, effrNowInput, zqPriceInput, meetingDateInput,
@@ -320,7 +382,7 @@ if (typeof document !== "undefined") {
     if (result.error) {
       fedwatchErrorEl.textContent = result.error;
       fedwatchErrorEl.hidden = false;
-      return;
+      return result;
     }
     fedwatchErrorEl.hidden = true;
 
@@ -345,6 +407,7 @@ if (typeof document !== "undefined") {
       `Implied post-meeting rate: ${result.impliedPostMeetingRate.toFixed(4)}% | ` +
       `Implied move: ${result.impliedChangeBps.toFixed(2)} bps ` +
       `(${result.daysBefore}d pre / ${result.daysFromMeeting}d post)`;
+    return result;
   }
 
   function calculateUS10Y() {
@@ -356,7 +419,7 @@ if (typeof document !== "undefined") {
     if (result.error) {
       us10yErrorEl.textContent = result.error;
       us10yErrorEl.hidden = false;
-      return;
+      return result;
     }
     us10yErrorEl.hidden = true;
     // Reflect any 10x-quote correction back into the inputs.
@@ -378,11 +441,34 @@ if (typeof document !== "undefined") {
         : result.direction === "DOWN"
           ? "USD DOWN / DOVISH (Crypto & Gold BULL)"
           : "NEUTRAL / RANGEBOUND";
+    return result;
+  }
+
+  function updateCryptoBias(probabilities, us10y) {
+    const bias = computeCryptoBias(probabilities, us10y);
+    if (bias.error) {
+      cryptoBiasCardEl.className = "card bias-card bias-unavailable";
+      cryptoBiasVerdictEl.textContent = "Bias unavailable — check the highlighted inputs below";
+      cryptoBiasScoreEl.textContent = "Score: -- / 100";
+      cryptoBiasInputsEl.textContent = bias.error;
+      return;
+    }
+    cryptoBiasCardEl.className = `card bias-card bias-${bias.verdict.toLowerCase()}`;
+    cryptoBiasVerdictEl.textContent = bias.headline;
+    cryptoBiasScoreEl.textContent =
+      `Score: ${bias.score >= 0 ? "+" : ""}${bias.score.toFixed(0)} / 100 (${bias.strength})`;
+    const signed = (v, digits = 0) => `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+    cryptoBiasInputsEl.textContent =
+      `Inputs: hike ${pct(bias.totalHike)} · hold ${pct(bias.hold)} · cut ${pct(bias.cut)} ` +
+      `(expected move ${signed(bias.expectedMoveBps, 1)} bps, Fed ${signed(bias.fedScore)} pts) · ` +
+      `US10Y spot ${bias.spot.toFixed(3)}% (${signed(bias.yieldLevelScore)} pts) · ` +
+      `futures ${bias.futures.toFixed(3)}%, spread ${signed(bias.spreadBps, 1)} bps (${signed(bias.spreadScore)} pts)`;
   }
 
   function recalculateAndSave() {
-    calculateFedWatch();
-    calculateUS10Y();
+    const probabilities = calculateFedWatch();
+    const us10y = calculateUS10Y();
+    updateCryptoBias(probabilities, us10y);
     saveInputs();
   }
 

@@ -293,3 +293,21 @@ footer.meta {
   h1 { font-size: 1rem; }
   h2 { font-size: 0.98rem; }
 }
+
+/* BCH/BTC macro bias card (top, below header) */
+.bias-card { border-width: 2px; overflow-wrap: anywhere; }
+.bias-verdict { margin: 0.25rem 0 0.5rem; font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+.bias-inputs { margin: 0 0 0.5rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.bias-rules { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+.bias-hawkish { border-color: #ef4444; background: linear-gradient(180deg, rgba(239,68,68,0.16), var(--card) 65%); }
+.bias-hawkish .bias-verdict { color: #fca5a5; }
+.bias-neutral { border-color: #eab308; background: linear-gradient(180deg, rgba(234,179,8,0.14), var(--card) 65%); }
+.bias-neutral .bias-verdict { color: #fde68a; }
+.bias-dovish { border-color: #22c55e; background: linear-gradient(180deg, rgba(34,197,94,0.16), var(--card) 65%); }
+.bias-dovish .bias-verdict { color: #86efac; }
+.bias-unavailable { border-color: var(--border); }
+.bias-unavailable .bias-verdict { color: var(--muted); }
+@media (max-width: 640px) {
+  .bias-verdict { font-size: 1.08rem; }
+  .bias-inputs { font-size: 0.82rem; }
+}

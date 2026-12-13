@@ -8,6 +8,7 @@ const {
   normalizeYieldQuote,
   computeProbabilities,
   computeUS10Y,
+  computeCryptoBias,
   parseNumberInput
 } = require("./app.js");
 
@@ -88,5 +89,48 @@ assert.ok(computeProbabilities(parseNumberInput(""), 95.9, "2027-01-27").error);
 assert.ok(computeProbabilities(0, 95.9, "2027-01-27").error);
 assert.ok(computeUS10Y(parseNumberInput(""), 4.9, 0.02).error);
 assert.ok(computeUS10Y(4.92, 4.949, parseNumberInput("")).error);
+
+// BCH/BTC macro bias: score -100 dovish .. +100 hawkish, verdict at +/-30.
+// Live-style example 2026-12-12: hike 49.6 / hold 50.4, US10Y 4.883/4.876.
+let b = computeCryptoBias(
+  { cut: 0, hold: 0.504, hike25: 0.496, hike50: 0 },
+  computeUS10Y(4.883, 4.876, 0.02)
+);
+assert.strictEqual(b.verdict, "HAWKISH");
+assert.ok(approx(b.expectedMoveBps, 12.4, 1e-9));
+assert.ok(approx(b.fedScore, 29.76, 1e-9));
+assert.strictEqual(b.yieldLevelScore, 10);
+assert.strictEqual(b.spreadScore, 0); // -0.7 bps inside 2 bps hold threshold
+assert.ok(approx(b.score, 39.76, 1e-9));
+
+// Coin-flip meeting + mid yields + flat spread = neutral.
+b = computeCryptoBias(
+  { cut: 0.25, hold: 0.5, hike25: 0.25, hike50: 0 },
+  computeUS10Y(4.6, 4.6, 0.02)
+);
+assert.strictEqual(b.verdict, "NEUTRAL");
+assert.ok(approx(b.score, 0, 1e-9));
+
+// Dovish: cut priced, low yields, futures below spot.
+b = computeCryptoBias(
+  { cut: 0.8, hold: 0.2, hike25: 0, hike50: 0 },
+  computeUS10Y(4.1, 4.03, 0.02)
+);
+assert.strictEqual(b.verdict, "DOVISH");
+assert.ok(b.score <= -60, `score=${b.score}`);
+
+// Strong hawkish: 50 bps hike priced, US10Y above 5%, spread widening.
+b = computeCryptoBias(
+  { cut: 0, hold: 0, hike25: 0.25, hike50: 0.75 },
+  computeUS10Y(5.05, 5.12, 0.02)
+);
+assert.strictEqual(b.verdict, "HAWKISH");
+assert.strictEqual(b.strength, "strong");
+assert.ok(b.score <= 100);
+
+// Validation: bad probabilities / error objects never produce a verdict.
+assert.ok(computeCryptoBias({ error: "x" }, computeUS10Y(4.9, 4.9, 0.02)).error);
+assert.ok(computeCryptoBias({ cut: 0, hold: 0.5, hike25: 0.1, hike50: 0 }, computeUS10Y(4.9, 4.9, 0.02)).error);
+assert.ok(computeCryptoBias({ cut: 0, hold: 1, hike25: 0, hike50: 0 }, { error: "x" }).error);
 
 console.log("All FedWatch v2 sanity tests passed.");

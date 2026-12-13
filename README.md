@@ -22,6 +22,10 @@ kept as a separate repository so the original stays untouched.
   of silently doing nothing on bad input.
 - **Inputs persist in `localStorage`** and are restored on load; a saved
   meeting date in the past is replaced by the next scheduled decision.
+- **BCH/BTC macro bias card** at the top, below the header: one-line
+  Hawkish / Neutral / Dovish verdict for crypto from the FedWatch
+  probabilities plus US10Y level and futures-spot spread (score and
+  thresholds below), updating live with feeds and manual inputs.
 - **US10Y spot vs futures** direction/bias, with a guard for `^TNX` being
   quoted at 10x the yield (49.49 -> 4.949%).
 - Live data sync on load, on the button, and hourly while the tab is visible.
@@ -44,6 +48,25 @@ The implied move is split linearly between adjacent 25 bps outcomes:
 e.g. +12.5 bps priced means 50% hold / 50% hike 25 bps; +37.5 bps means
 50% hike 25 / 50% hike 50. Moves beyond +/-50 bps are capped at the edge
 outcome, with the full implied move still shown in the notes line.
+
+## BCH/BTC macro bias score
+
+Transparent score from **-100 (dovish)** to **+100 (hawkish)**:
+
+- **FedWatch expected move** (cut -25 bps, hold 0, hike +25/+50 bps,
+  weighted by probability): a fully priced 25 bps move contributes
+  **+/-60** points, scaled linearly and capped.
+- **US10Y level**: >=5.00% **+20**, 4.75-5.00% **+10**, 4.50-4.75% **0**,
+  4.25-4.50% **-10**, below 4.25% **-20**.
+- **US10Y futures-spot spread**: **0** inside the hold threshold,
+  otherwise scaled to **+/-20** at +/-5 bps.
+
+Verdict: **score >= +30 Hawkish** (macro headwind for BCH/BTC),
+**score <= -30 Dovish** (tailwind), otherwise **Neutral**.
+Example: hike 49.6% / hold 50.4% (expected +12.4 bps = +29.8 points)
+with US10Y at 4.883% (+10) and a -0.7 bps spread (0) scores about
+**+40, mild Hawkish**. This is macro context only, not a trading signal;
+it ignores positioning, liquidity, ETF flows and price structure.
 
 ## Data sources
 
