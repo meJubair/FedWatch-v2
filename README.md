@@ -22,8 +22,9 @@ kept as a separate repository so the original stays untouched.
   of silently doing nothing on bad input.
 - **Inputs persist in `localStorage`** and are restored on load; a saved
   meeting date in the past is replaced by the next scheduled decision.
-- **BCH/BTC macro bias card** at the top, below the header: one-line
-  Hawkish / Neutral / Dovish verdict for crypto from the FedWatch
+- **BCH/BTC plain-English card** at the top, below the header:
+  "Bad / Mixed / Good for crypto right now", with a one-sentence reason
+  (hawkish/dovish kept as the secondary trader term), from the FedWatch
   probabilities plus US10Y level and futures-spot spread (score and
   thresholds below), updating live with feeds and manual inputs.
 - **US10Y spot vs futures** direction/bias, with a guard for `^TNX` being
@@ -61,11 +62,12 @@ Transparent score from **-100 (dovish)** to **+100 (hawkish)**:
 - **US10Y futures-spot spread**: **0** inside the hold threshold,
   otherwise scaled to **+/-20** at +/-5 bps.
 
-Verdict: **score >= +30 Hawkish** (macro headwind for BCH/BTC),
-**score <= -30 Dovish** (tailwind), otherwise **Neutral**.
+Verdict shown in plain English: **score >= +30 "Bad for crypto right
+now"** (hawkish, a headwind), **score <= -30 "Good for crypto right
+now"** (dovish, a tailwind), otherwise **"Mixed for crypto right now"**.
 Example: hike 49.6% / hold 50.4% (expected +12.4 bps = +29.8 points)
 with US10Y at 4.883% (+10) and a -0.7 bps spread (0) scores about
-**+40, mild Hawkish**. This is macro context only, not a trading signal;
+**+40, a little bad**. This is macro context only, not a trading signal;
 it ignores positioning, liquidity, ETF flows and price structure.
 
 ## Data sources

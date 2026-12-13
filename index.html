@@ -21,19 +21,24 @@
     <!-- BCH/BTC MACRO BIAS: derived from FedWatch probabilities + US10Y -->
     <section id="crypto-bias-card" class="card bias-card bias-neutral" aria-labelledby="crypto-bias-heading">
       <div class="card-header">
-        <h2 id="crypto-bias-heading">BCH/BTC Macro Bias</h2>
-        <span id="crypto-bias-score" class="meta">Score: -- / 100</span>
+        <h2 id="crypto-bias-heading">BCH/BTC: good or bad right now?</h2>
+        <span id="crypto-bias-score" class="meta">Pressure: --</span>
       </div>
-      <p id="crypto-bias-verdict" class="bias-verdict" role="status" aria-live="polite">NEUTRAL for crypto — no clear macro edge for BCH/BTC</p>
-      <p id="crypto-bias-inputs" class="bias-inputs">Waiting for FedWatch probabilities and US10Y inputs…</p>
-      <p class="bias-rules">
-        How it works: score −100 (dovish) to +100 (hawkish). FedWatch expected move
-        (cut −25 bps, hike +25/+50 bps) contributes up to ±60; US10Y level up to ±20
-        (≥5.00% +20, 4.75–5.00% +10, 4.50–4.75% 0, 4.25–4.50% −10, &lt;4.25% −20);
-        US10Y futures−spot spread up to ±20 (0 inside the hold threshold, full ±20 at ∓/±5 bps).
-        Verdict: <strong>≥ +30 Hawkish</strong> (headwind), <strong>≤ −30 Dovish</strong> (tailwind), otherwise
-        <strong>Neutral</strong>. Macro context only — not a trading signal.
-      </p>
+      <p id="crypto-bias-verdict" class="bias-verdict" role="status" aria-live="polite">🟡 Mixed for crypto right now</p>
+      <p id="crypto-bias-explain" class="bias-explain">No clear push either way. The Fed outlook and bond yields are not strongly helping or hurting BCH/BTC right now.</p>
+      <p id="crypto-bias-inputs" class="bias-inputs">Waiting for the latest Fed and bond numbers…</p>
+      <details class="bias-details">
+        <summary>How is this worked out?</summary>
+        <p class="bias-rules">
+          Simple idea: if the Fed may <strong>raise</strong> rates and safe bonds pay a lot,
+          crypto usually struggles. If the Fed may <strong>cut</strong> rates and bonds pay little,
+          crypto usually does better.<br>
+          Pressure score: <strong>+30 or more = bad</strong> (“hawkish”), <strong>−30 or less = good</strong>
+          (“dovish”), in between = mixed. The score mixes three things: what the market expects
+          the Fed to do (biggest weight), how much safe 10-year bonds pay, and whether that
+          bond yield is rising or falling. This is background context only — not a buy or sell signal.
+        </p>
+      </details>
     </section>
 
     <!-- MODEL 1: CME FEDWATCH / FED FUNDS FUTURES -->

@@ -250,12 +250,18 @@ function computeCryptoBias(probabilities, us10y) {
   const strength = Math.abs(score) >= 60 ? "strong" : Math.abs(score) >= 30 ? "mild" : "no clear";
   const headline =
     verdict === "HAWKISH"
-      ? `${verdict} for crypto — macro headwind for BCH/BTC`
+      ? "🔴 Bad for crypto right now"
       : verdict === "DOVISH"
-        ? `${verdict} for crypto — macro tailwind for BCH/BTC`
-        : `${verdict} for crypto — no clear macro edge for BCH/BTC`;
+        ? "🟢 Good for crypto right now"
+        : "🟡 Mixed for crypto right now";
+  const explanation =
+    verdict === "HAWKISH"
+      ? "The Fed may raise rates and borrowing money is expensive, so investors prefer safe bonds over risky crypto like BCH/BTC. Traders call this “hawkish” — a headwind, like cycling into the wind."
+      : verdict === "DOVISH"
+        ? "The Fed may cut rates and borrowing money gets cheaper, so investors are more willing to buy risky crypto like BCH/BTC. Traders call this “dovish” — a tailwind, like wind pushing you forward."
+        : "No clear push either way. The Fed outlook and bond yields are not strongly helping or hurting BCH/BTC right now.";
   return {
-    verdict, strength, headline, score,
+    verdict, strength, headline, explanation, score,
     fedScore, yieldLevelScore, spreadScore,
     expectedMoveBps, cut, hold, totalHike: hike25 + hike50,
     spot, futures, spreadBps: bps
@@ -321,6 +327,7 @@ if (typeof document !== "undefined") {
   const cryptoBiasVerdictEl = $("crypto-bias-verdict");
   const cryptoBiasScoreEl = $("crypto-bias-score");
   const cryptoBiasInputsEl = $("crypto-bias-inputs");
+  const cryptoBiasExplainEl = $("crypto-bias-explain");
 
   const allInputs = [
     zqSymbolInput, effrNowInput, zqPriceInput, meetingDateInput,
@@ -448,21 +455,30 @@ if (typeof document !== "undefined") {
     const bias = computeCryptoBias(probabilities, us10y);
     if (bias.error) {
       cryptoBiasCardEl.className = "card bias-card bias-unavailable";
-      cryptoBiasVerdictEl.textContent = "Bias unavailable — check the highlighted inputs below";
-      cryptoBiasScoreEl.textContent = "Score: -- / 100";
+      cryptoBiasVerdictEl.textContent = "⚪ Cannot tell right now";
+      cryptoBiasExplainEl.textContent = "Check the highlighted inputs below, then this card will update.";
+      cryptoBiasScoreEl.textContent = "Pressure: --";
       cryptoBiasInputsEl.textContent = bias.error;
       return;
     }
     cryptoBiasCardEl.className = `card bias-card bias-${bias.verdict.toLowerCase()}`;
     cryptoBiasVerdictEl.textContent = bias.headline;
+    cryptoBiasExplainEl.textContent = bias.explanation;
+    const pressureWord =
+      bias.verdict === "HAWKISH"
+        ? bias.strength === "strong" ? "strongly bad" : "a little bad"
+        : bias.verdict === "DOVISH"
+          ? bias.strength === "strong" ? "strongly good" : "a little good"
+          : "mixed";
     cryptoBiasScoreEl.textContent =
-      `Score: ${bias.score >= 0 ? "+" : ""}${bias.score.toFixed(0)} / 100 (${bias.strength})`;
+      `Pressure: ${bias.score >= 0 ? "+" : ""}${bias.score.toFixed(0)} (${pressureWord})`;
     const signed = (v, digits = 0) => `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
     cryptoBiasInputsEl.textContent =
-      `Inputs: hike ${pct(bias.totalHike)} · hold ${pct(bias.hold)} · cut ${pct(bias.cut)} ` +
-      `(expected move ${signed(bias.expectedMoveBps, 1)} bps, Fed ${signed(bias.fedScore)} pts) · ` +
-      `US10Y spot ${bias.spot.toFixed(3)}% (${signed(bias.yieldLevelScore)} pts) · ` +
-      `futures ${bias.futures.toFixed(3)}%, spread ${signed(bias.spreadBps, 1)} bps (${signed(bias.spreadScore)} pts)`;
+      `Why: the market thinks the next Fed meeting is ${pct(bias.totalHike)} raise rates, ` +
+      `${pct(bias.hold)} no change, ${pct(bias.cut)} cut rates. ` +
+      `Safe US 10-year bonds pay ${bias.spot.toFixed(2)}% a year. ` +
+      `Numbers: Fed ${signed(bias.fedScore)} pts · bond yield ${signed(bias.yieldLevelScore)} pts · ` +
+      `bond direction ${signed(bias.spreadScore)} pts.`;
   }
 
   function recalculateAndSave() {
